@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pool & Spa Companion</title>
+<meta name="description" content="Free pool and spa helper: volume and chemical dose calculators, a troubleshooter, checklists, short lessons and a water log. Companion to The Home Pool & Spa Handbook by F.W. Montgomery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --obsidian:#0B0E14; --ink:#141923; --panel:#1B2130; --line:#2A3345;
+  --bone:#F5F1E8; --bone-dim:#C9C3B6; --gold:#C9A05B; --garnet:#7B2D3A; --verdigris:#3E6B5E; --pewter:#8A8F99;
+  --good:#5BA37A; --warn:#D8A64A; --bad:#C85A5A;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--obsidian);color:var(--bone);font-family:"Instrument Sans",system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:600;letter-spacing:.01em;margin:0 0 .4em}
+h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.1}
+h2{font-size:1.5rem;color:var(--gold)}
+h3{font-size:1.15rem;color:var(--bone)}
+p{margin:.3em 0 .9em}
+a{color:var(--gold)}
+small,.muted{color:var(--bone-dim)}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header.top{padding:28px 16px 12px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0B0E14 0%,#121826 100%)}
+header.top .kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:600}
+header.top p.sub{max-width:640px;margin:8px auto 0;color:var(--bone-dim)}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(11,14,20,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+nav.tabs .in{max-width:960px;margin:0 auto;padding:8px 12px;display:flex;gap:6px}
+nav.tabs button{flex:0 0 auto;background:transparent;color:var(--bone-dim);border:1px solid transparent;border-radius:999px;padding:9px 14px;font:inherit;font-size:.95rem;font-weight:500;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--panel);color:var(--gold);border-color:var(--line)}
+section.view{display:none;padding-top:8px}
+section.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+label{display:block;font-weight:600;font-size:.92rem;margin:10px 0 4px;color:var(--bone)}
+input,select,textarea{width:100%;background:var(--ink);color:var(--bone);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:inherit;font-size:1rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+button.btn{background:var(--gold);color:#1a1409;border:0;border-radius:8px;padding:12px 16px;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;margin-top:12px}
+button.btn.quiet{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+button.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.result{margin-top:14px;padding:14px;border-radius:10px;background:var(--ink);border-left:4px solid var(--gold)}
+.result .big{font-family:"Bodoni Moda",Georgia,serif;font-size:1.9rem;color:var(--gold);line-height:1.1}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;margin-right:6px}
+.pill.good{background:rgba(91,163,122,.18);color:var(--good)}
+.pill.warn{background:rgba(216,166,74,.18);color:var(--warn)}
+.pill.bad{background:rgba(200,90,90,.18);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold);font-weight:600}
+.scroll{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--ink)}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:1.2em;color:var(--gold);font-weight:700}
+details[open] summary::before{content:"\2212"}
+details .body{padding:0 14px 14px}
+.check{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.check input{width:22px;height:22px;margin-top:3px;flex:0 0 22px;accent-color:var(--gold)}
+.check span{flex:1}
+.safety{border-left:4px solid var(--garnet);background:rgba(123,45,58,.14)}
+.note{border-left:4px solid var(--verdigris);background:rgba(62,107,94,.14)}
+footer{padding:28px 16px 40px;text-align:center;color:var(--pewter);font-size:.85rem;border-top:1px solid var(--line);margin-top:30px}
+footer a{color:var(--bone-dim)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#1a1409;padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:520px){ body{font-size:16px} .card{padding:14px} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="kicker">Free companion tool</div>
+  <h1>Pool &amp; Spa Companion</h1>
+  <p class="sub">Clear water in five minutes a day. Find your gallons, get the right dose, fix problems fast, and keep a simple log. Works on your phone at the equipment pad.</p>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="in" role="tablist">
+    <button role="tab" aria-selected="true" data-view="volume">1. Gallons</button>
+    <button role="tab" aria-selected="false" data-view="dose">2. Dose</button>
+    <button role="tab" aria-selected="false" data-view="fix">3. Fix It</button>
+    <button role="tab" aria-selected="false" data-view="lists">4. Checklists</button>
+    <button role="tab" aria-selected="false" data-view="learn">5. Lessons</button>
+    <button role="tab" aria-selected="false" data-view="log">6. Log</button>
+    <button role="tab" aria-selected="false" data-view="safety">Safety</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= VOLUME ================= -->
+<section class="view on" id="view-volume">
+  <h2>How many gallons do you have?</h2>
+  <p>Every dose depends on this number. Measure in feet. For depth, use the average: shallow end plus deep end, divided by two.</p>
+  <div class="card">
+    <label for="shape">Shape</label>
+    <select id="shape">
+      <option value="rect">Rectangle or square</option>
+      <option value="round">Round</option>
+      <option value="oval">Oval</option>
+      <option value="kidney">Kidney or free-form</option>
+    </select>
+    <div class="row" id="dims">
+      <div><label for="dA">Length (ft)</label><input id="dA" type="number" inputmode="decimal" min="0" step="0.1" placeholder="32"></div>
+      <div><label for="dB">Width (ft)</label><input id="dB" type="number" inputmode="decimal" min="0" step="0.1" placeholder="16"></div>
+    </div>
+    <div class="row">
+      <div><label for="dShallow">Shallow depth (ft)</label><input id="dShallow" type="number" inputmode="decimal" min="0" step="0.1" placeholder="3.5"></div>
+      <div><label for="dDeep">Deep depth (ft)</label><input id="dDeep" type="number" inputmode="decimal" min="0" step="0.1" placeholder="8"></div>
+    </div>
+    <button class="btn" id="calcVol">Calculate gallons</button>
+    <button class="btn quiet" id="saveVol">Save as my pool</button>
+    <div class="result" id="volOut" hidden></div>
+  </div>
+  <div class="card note">
+    <h3>Spa or hot tub?</h3>
+    <p>Most portable spas hold 300 to 500 gallons. The exact number is on the label or in the manual. Type it straight into the Dose tab.</p>
+  </div>
+</section>
+
+<!-- ================= DOSE ================= -->
+<section class="view" id="view-dose">
+  <h2>How much should I add?</h2>
+  <p>Test first. Enter your gallons, what you tested, and where you want to be. The tool gives a starting dose. <strong>Add half, run the pump for 4 to 6 hours, test again, then add the rest if needed.</strong></p>
+  <div class="card">
+    <div class="row">
+      <div><label for="gal">Gallons</label><input id="gal" type="number" inputmode="numeric" min="0" placeholder="15000"></div>
+      <div><label for="kind">Pool or spa</label><select id="kind"><option value="pool">Pool</option><option value="spa">Spa / hot tub</option></select></div>
+    </div>
+    <label for="param">What do you want to change?</label>
+    <select id="param">
+      <option value="fc">Free chlorine (raise)</option>
+      <option value="ph_down">pH (lower)</option>
+      <option value="ph_up">pH (raise)</option>
+      <option value="ta_up">Total alkalinity (raise)</option>
+      <option value="ta_down">Total alkalinity (lower)</option>
+      <option value="ch_up">Calcium hardness (raise)</option>
+      <option value="cya_up">Stabilizer / cyanuric acid (raise)</option>
+    </select>
+    <div class="row">
+      <div><label for="now">Your test reading</label><input id="now" type="number" inputmode="decimal" step="0.1" placeholder="1"></div>
+      <div><label for="goal">Your goal</label><input id="goal" type="number" inputmode="decimal" step="0.1" placeholder="3"></div>
+    </div>
+    <div id="productWrap">
+      <label for="product">Product you have</label>
+      <select id="product"></select>
+    </div>
+    <button class="btn" id="calcDose">Get my dose</button>
+    <div class="result" id="doseOut" hidden></div>
+  </div>
+
+  <div class="card">
+    <h3>Target ranges</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Test</th><th>Pool</th><th>Spa</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Free chlorine</td><td>2–4 ppm (never under 1)</td><td>3–5 ppm</td><td>Kills germs. Hot water uses it up fast.</td></tr>
+        <tr><td>Bromine (spa option)</td><td>—</td><td>4–6 ppm</td><td>Works better than chlorine in heat.</td></tr>
+        <tr><td>pH</td><td>7.4–7.6 (okay 7.2–7.8)</td><td>7.4–7.6</td><td>Chlorine works best here. Protects eyes and equipment.</td></tr>
+        <tr><td>Total alkalinity</td><td>80–120 ppm</td><td>80–120 ppm</td><td>Keeps pH from bouncing. Fix this first.</td></tr>
+        <tr><td>Calcium hardness</td><td>200–400 ppm</td><td>150–250 ppm</td><td>Too low eats plaster and metal. Too high leaves scale.</td></tr>
+        <tr><td>Stabilizer (CYA)</td><td>30–50 ppm</td><td>0–30 ppm</td><td>Sunscreen for chlorine. Too much makes chlorine weak.</td></tr>
+        <tr><td>Water temperature</td><td>Comfort</td><td>104°F (40°C) max</td><td>Hotter is not safer. Limit soaks to 15 minutes at 104°F.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">ppm means parts per million. One ppm is one drop in about 13 gallons. These are common home ranges. If your local rules or your product label differ, follow them.</p>
+  </div>
+
+  <div class="card">
+    <h3>Order of operations</h3>
+    <p>1. Alkalinity &nbsp;→&nbsp; 2. pH &nbsp;→&nbsp; 3. Chlorine &nbsp;→&nbsp; 4. Calcium &nbsp;→&nbsp; 5. Stabilizer. Fix one thing, wait, test, then the next. Never add two chemicals at the same time or in the same spot.</p>
+  </div>
+</section>
+
+<!-- ================= FIX IT ================= -->
+<section class="view" id="view-fix">
+  <h2>Something looks wrong</h2>
+  <p>Pick what you see. Each fix starts with the most likely cause. Test the water before you add anything.</p>
+  <label for="symptom">What's the problem?</label>
+  <select id="symptom"></select>
+  <div class="card" id="fixOut"></div>
+  <p class="muted">Still stuck after two tries? Take a water sample to a pool store for a full test, and bring your last three log entries.</p>
+</section>
+
+<!-- ================= CHECKLISTS ================= -->
+<section class="view" id="view-lists">
+  <h2>Checklists</h2>
+  <p>Tap to check things off. Your checks stay on this device until you reset them.</p>
+  <div id="listsWrap"></div>
+  <div class="card">
+    <h3>Spa drain planner</h3>
+    <p>Spa water wears out. Here is a simple rule: <strong>days between drains = gallons ÷ (3 × people per day)</strong>.</p>
+    <div class="row">
+      <div><label for="spaGal">Spa gallons</label><input id="spaGal" type="number" inputmode="numeric" placeholder="400"></div>
+      <div><label for="spaUsers">People per day (average)</label><input id="spaUsers" type="number" inputmode="decimal" step="0.5" placeholder="2"></div>
+    </div>
+    <button class="btn" id="calcDrain">How often should I drain?</button>
+    <div class="result" id="drainOut" hidden></div>
+  </div>
+  <button class="btn danger" id="resetLists">Reset all checklists</button>
+</section>
+
+<!-- ================= LESSONS ================= -->
+<section class="view" id="view-learn">
+  <h2>Five-minute lessons</h2>
+  <p>Short and plain. Read one a week and you will understand your water better than most owners.</p>
+  <div id="lessonsWrap"></div>
+</section>
+
+<!-- ================= LOG ================= -->
+<section class="view" id="view-log">
+  <h2>Water log</h2>
+  <p>Write down what you tested and what you added. Patterns show up in two weeks. The log lives only on this device, so <strong>take a screenshot</strong> now and then, or use the Copy button to paste it into a note.</p>
+  <div class="card">
+    <div class="row">
+      <div><label for="lDate">Date</label><input id="lDate" type="date"></div>
+      <div><label for="lFc">Free chlorine (ppm)</label><input id="lFc" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label for="lPh">pH</label><input id="lPh" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label for="lTa">Alkalinity (ppm)</label><input id="lTa" type="number" inputmode="numeric"></div>
+    </div>
+    <label for="lNote">What you added or noticed</label>
+    <input id="lNote" type="text" placeholder="Added 1 lb baking soda. Water a little cloudy.">
+    <button class="btn" id="addLog">Save entry</button>
+    <button class="btn quiet" id="copyLog">Copy log as text</button>
+    <button class="btn danger" id="clearLog">Clear log</button>
+  </div>
+  <div class="card scroll">
+    <table id="logTable">
+      <thead><tr><th>Date</th><th>FC</th><th>pH</th><th>TA</th><th>Notes</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted" id="logEmpty">No entries yet.</p>
+  </div>
+</section>
+
+<!-- ================= SAFETY ================= -->
+<section class="view" id="view-safety">
+  <h2>Safety first</h2>
+  <div class="card safety">
+    <h3>Chemicals</h3>
+    <p>Never mix pool chemicals with each other, even "a little." Always add chemical to water, never water to chemical. Store products dry, closed, apart from each other, and out of children's reach. Wear eye protection when you pour acid.</p>
+  </div>
+  <div class="card safety">
+    <h3>Drowning prevention: use layers</h3>
+    <p>No single thing is enough. Use several: a four-sided fence with a self-closing gate, door alarms, a designated adult "water watcher" with no phone, swim lessons, and CPR training. Drowning is fast and silent.</p>
+  </div>
+  <div class="card safety">
+    <h3>Drains and suction</h3>
+    <p>Drain covers must be unbroken and compliant with the Virginia Graeme Baker Pool &amp; Spa Safety Act (VGB). A missing or cracked cover can trap hair or a body. Know where the pump power switch is. Keep long hair tied back in spas.</p>
+  </div>
+  <div class="card safety">
+    <h3>Spas and heat</h3>
+    <p>Keep water at or below 104°F (40°C). Limit soaks to about 15 minutes at that temperature. Children under 5, people who are pregnant, and anyone who has been drinking alcohol should avoid hot water or check with a doctor.</p>
+  </div>
+  <div class="card safety">
+    <h3>Electricity</h3>
+    <p>All pool and spa circuits need ground-fault protection (GFCI). Test the GFCI button monthly. Keep cords, radios, and chargers away from the water. If you feel a tingle in the water, get out and call an electrician.</p>
+  </div>
+  <div class="card safety">
+    <h3>Poop or vomit in the water</h3>
+    <p>Everyone out. Remove what you can with a net (not a vacuum). Raise chlorine and keep people out until it is done. For the current step-by-step and contact times, use the CDC's fecal incident response guidance: <a href="https://www.cdc.gov/healthy-swimming/" target="_blank" rel="noopener">cdc.gov/healthy-swimming</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>A free tool from <a href="https://www.fwmontgomery.com" target="_blank" rel="noopener">F.W. Montgomery</a>, author of <em>The Home Pool &amp; Spa Handbook</em>. Doses are estimates for home use based on standard per-10,000-gallon charts. Follow your product label and local rules. Not a substitute for a professional water test.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // ---------- helpers ----------
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v==null? d : JSON.parse(v);}catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); };
+  function ozToText(oz){
+    if (oz < 16) return oz.toFixed(1).replace(/\.0$/,'') + ' oz';
+    const lb = oz/16;
+    return lb.toFixed(lb<10?1:0).replace(/\.0$/,'') + ' lb (' + Math.round(oz) + ' oz)';
+  }
+  function flozToText(fl){
+    if (fl < 32) return Math.round(fl) + ' fl oz';
+    if (fl < 128) return (fl/32).toFixed(1).replace(/\.0$/,'') + ' quarts (' + Math.round(fl) + ' fl oz)';
+    return (fl/128).toFixed(1).replace(/\.0$/,'') + ' gallons (' + Math.round(fl) + ' fl oz)';
+  }
+
+  // ---------- tabs ----------
+  const views = ['volume','dose','fix','lists','learn','log','safety'];
+  function show(v){
+    if(!views.includes(v)) v='volume';
+    $$('section.view').forEach(s=>s.classList.toggle('on', s.id==='view-'+v));
+    $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.view===v?'true':'false'));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{ show(b.dataset.view); try{ history.replaceState(null,'','#'+b.dataset.view);}catch(e){} }));
+  window.addEventListener('hashchange',()=>show(location.hash.replace('#','')));
+  show(location.hash.replace('#','') || 'volume');
+
+  // ---------- volume ----------
+  const shapeLabels = {
+    rect:['Length (ft)','Width (ft)'],
+    round:['Diameter (ft)',null],
+    oval:['Long side (ft)','Short side (ft)'],
+    kidney:['Length (ft)','Average width (ft)']
+  };
+  function setShape(){
+    const s=$('#shape').value, L=shapeLabels[s];
+    $('label[for="dA"]').textContent=L[0];
+    const bWrap=$('#dB').parentElement;
+    bWrap.style.display = L[1]? '' : 'none';
+    if(L[1]) $('label[for="dB"]').textContent=L[1];
+  }
+  $('#shape').addEventListener('change',setShape); setShape();
+  function volume(){
+    const s=$('#shape').value, a=+$('#dA').value, b=+$('#dB').value, sh=+$('#dShallow').value, dp=+$('#dDeep').value;
+    const avg = (sh && dp)? (sh+dp)/2 : (sh||dp);
+    if(!a || !avg) return null;
+    let g=0;
+    if(s==='rect') g=a*b*avg*7.5;
+    if(s==='round') g=a*a*avg*5.9;
+    if(s==='oval') g=a*b*avg*5.9;
+    if(s==='kidney') g=a*b*avg*7.0; // length × average width × depth, slightly under rectangle
+    return b||s==='round' ? g : null;
+  }
+  $('#calcVol').addEventListener('click',()=>{
+    const g=volume(), out=$('#volOut');
+    out.hidden=false;
+    if(!g){ out.innerHTML='<strong>Fill in every box.</strong> Depth can be the same number twice if your floor is flat.'; return; }
+    out.innerHTML = '<div class="big">'+fmt(g)+' gallons</div><div>About '+fmt(g*3.785)+' liters. Tap <em>Save as my pool</em> and the Dose tab will use it.</div>';
+    out.dataset.g=Math.round(g);
+  });
+  $('#saveVol').addEventListener('click',()=>{
+    const g=+($('#volOut').dataset.g||0); if(!g){ toast('Calculate first'); return; }
+    store.set('pc_gal',g); $('#gal').value=g; toast('Saved: '+fmt(g)+' gallons');
+  });
+  const savedGal = store.get('pc_gal',0); if(savedGal) $('#gal').value=savedGal;
+
+  // ---------- dose ----------
+  // Standard per-10,000-gallon chart values (health-department dosing charts).
+  const products = {
+    fc:[ {n:'Liquid chlorine 12.5% (bleach for pools)', per:10, unit:'floz', change:1},
+         {n:'Cal-hypo granules 65–68%', per:2, unit:'oz', change:1},
+         {n:'Dichlor granules 56% (adds stabilizer)', per:2.4, unit:'oz', change:1},
+         {n:'Trichlor 90% (slow tablets, adds stabilizer)', per:1.5, unit:'oz', change:1} ],
+    ph_down:[ {n:'Muriatic acid 31.45%', per:6, unit:'floz', change:0.1},
+              {n:'Dry acid (sodium bisulfate)', per:9, unit:'oz', change:0.1} ],
+    ph_up:[ {n:'Soda ash (pH increaser)', per:6, unit:'oz', change:0.2} ],
+    ta_up:[ {n:'Baking soda (alkalinity increaser)', per:24, unit:'oz', change:10} ],
+    ta_down:[ {n:'Muriatic acid 31.45%', per:26, unit:'floz', change:10},
+              {n:'Dry acid (sodium bisulfate)', per:34, unit:'oz', change:10} ],
+    ch_up:[ {n:'Calcium chloride 77% (hardness increaser)', per:20, unit:'oz', change:10},
+            {n:'Calcium chloride 100%', per:16, unit:'oz', change:10} ],
+    cya_up:[ {n:'Cyanuric acid / stabilizer', per:13, unit:'oz', change:10} ]
+  };
+  const tips = {
+    fc:'Pour slowly in front of a return jet with the pump running. Shock at night. Do not swim until chlorine is back under 5 ppm (pool) or 5 ppm (spa).',
+    ph_down:'Pour slowly in the deep end with the pump running. Wait 4 hours and retest. Acid also lowers alkalinity a little.',
+    ph_up:'Dissolve in a bucket of water first. Pour around the edge with the pump running.',
+    ta_up:'Sprinkle across the surface with the pump running. Never more than this dose at once. Retest in 6 hours. pH may rise a bit, that is normal.',
+    ta_down:'Pour slowly in one spot in the deep end. Then run a fountain, jets, or splash to bring pH back up. This takes days, not hours.',
+    ch_up:'Dissolve in a bucket first. Calcium chloride gets hot in water, so pour it slowly. Add in two or three doses over a day.',
+    cya_up:'Put it in a sock or the skimmer basket, never straight in the pool. It dissolves slowly and reads low for a week. You cannot remove it except by replacing water.'
+  };
+  const paramTargets = {
+    pool:{fc:[2,4], ph_down:[7.2,7.8], ph_up:[7.2,7.8], ta_up:[80,120], ta_down:[80,120], ch_up:[200,400], cya_up:[30,50]},
+    spa:{fc:[3,5], ph_down:[7.2,7.8], ph_up:[7.2,7.8], ta_up:[80,120], ta_down:[80,120], ch_up:[150,250], cya_up:[0,30]}
+  };
+  function fillProducts(){
+    const p=$('#param').value, sel=$('#product'); sel.innerHTML='';
+    products[p].forEach((x,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=x.n; sel.appendChild(o); });
+    const t=paramTargets[$('#kind').value][p];
+    $('#goal').placeholder = p.startsWith('ph')? '7.5' : String(Math.round((t[0]+t[1])/2));
+  }
+  $('#param').addEventListener('change',fillProducts); $('#kind').addEventListener('change',fillProducts); fillProducts();
+  $('#calcDose').addEventListener('click',()=>{
+    const g=+$('#gal').value, p=$('#param').value, now=+$('#now').value, goal=+$('#goal').value, out=$('#doseOut');
+    const prod=products[p][+$('#product').value];
+    out.hidden=false;
+    if(!g || isNaN(now) || !goal){ out.innerHTML='<strong>Enter gallons, your reading, and your goal.</strong>'; return; }
+    const dir = (p.endsWith('down'))? -1 : 1;
+    const delta=(goal-now)*dir;
+    if(delta<=0){ out.innerHTML='<strong>No dose needed.</strong> Your reading is already at or past the goal in that direction. Run the pump and retest tomorrow.'; return; }
+    const kind=$('#kind').value, t=paramTargets[kind][p];
+    let warn='';
+    if(goal<t[0]||goal>t[1]) warn='<span class="pill warn">Goal is outside the usual '+t[0]+'–'+t[1]+' range</span> ';
+    if(p==='cya_up' && goal>50) warn+='<span class="pill bad">Stabilizer above 50 makes chlorine weak. Above 90, replace some water.</span> ';
+    if(p==='fc' && delta>10) warn+='<span class="pill warn">Big jump. Add in two or three doses over a day.</span> ';
+    let amount = prod.per * (delta/prod.change) * (g/10000);
+    if(p==='ph_down' && delta>0.3) warn+='<span class="pill warn">pH dose is an estimate. Alkalinity changes how far acid moves pH.</span> ';
+    const text = prod.unit==='floz'? flozToText(amount) : ozToText(amount);
+    const half = prod.unit==='floz'? flozToText(amount/2) : ozToText(amount/2);
+    out.innerHTML = warn + '<div class="big">'+text+'</div>'+
+      '<div>of <strong>'+prod.n+'</strong> for '+fmt(g)+' gallons, to move from '+now+' to '+goal+'.</div>'+
+      '<div style="margin-top:8px"><strong>Do this:</strong> add <strong>'+half+'</strong> now, run the pump 4–6 hours, retest, then add the rest if you still need it.</div>'+
+      '<div class="muted" style="margin-top:8px">'+tips[p]+'</div>';
+  });
+
+  // ---------- fix it ----------
+  const fixes = [
+    {s:'Cloudy water', c:['Low chlorine or high combined chlorine','pH or alkalinity out of range','Dirty filter or short pump run time','High calcium or stabilizer'], f:['Test. Bring alkalinity, then pH, into range.','Shock to raise chlorine; run the pump 24 hours.','Clean or backwash the filter. Run the pump at least 8–12 hours a day in summer.','If still cloudy after 48 hours, add a clarifier and keep filtering. Very high calcium or stabilizer means replacing some water.']},
+    {s:'Green water (algae)', c:['Chlorine stayed low for days','Stabilizer too high, so chlorine is weak','Poor circulation in corners'], f:['Brush every wall and step first.','Shock hard at night with liquid chlorine or cal-hypo. Keep chlorine high until the water turns blue-gray, then clear.','Run the pump nonstop and clean the filter daily until clear.','Test stabilizer. Above 90 ppm, replace some water or algae will keep coming back.']},
+    {s:'Yellow or mustard algae on shaded walls', c:['Chlorine-resistant algae strain','Lives on toys, suits, and the shady side'], f:['Brush, then shock at a higher level than for green algae and hold it 24 hours.','Put toys, floats, and brushes in the pool during the shock. Wash swimsuits.','Keep chlorine at the top of range for a week after.']},
+    {s:'Black spots on plaster', c:['Black algae with deep roots'], f:['Scrub spots with a stainless brush (plaster only) until the heads break.','Rub a trichlor tablet directly on spots with gloves on.','Shock and brush daily for a week. Expect repeat treatments.']},
+    {s:'Strong chlorine smell, red eyes', c:['Combined chlorine (used-up chlorine) is high, not free chlorine','pH too high or too low'], f:['Test free and total chlorine. The gap is combined chlorine. Above 0.5 ppm, shock.','Fix pH to 7.4–7.6. Most eye sting is pH, not chlorine.','Shower before swimming. Sweat and lotion make combined chlorine.']},
+    {s:'pH keeps climbing', c:['New plaster (first year)','Lots of splashing, fountains, or jets','Alkalinity too high','Saltwater chlorine generator'], f:['Lower alkalinity toward 80 ppm with acid, then pH stays put longer.','Turn off water features when not in use.','Small acid doses more often beat one big dose.']},
+    {s:'pH keeps dropping', c:['Low alkalinity','Trichlor tablets (acidic)','Heavy rain'], f:['Raise alkalinity to 80–120 with baking soda first.','If you use tablets, expect to add soda ash now and then.']},
+    {s:'White crust on tile or scale', c:['High calcium hardness','High pH over time','Spa: hot water drops scale faster'], f:['Bring pH to 7.4–7.6 and keep it there.','Clean the tile line with a scale remover. Keep calcium 200–400 (pool) or 150–250 (spa).','Very high calcium means replacing some water.']},
+    {s:'Brown, green, or blue-black stains', c:['Metals (iron, copper, manganese) from fill water or old heaters','Copper algaecide'], f:['Rub a vitamin C tablet on a spot. If it fades, it is metal.','Add a metal sequestrant and keep pH from going high.','Avoid copper algaecides. Check the heater if copper keeps showing up.']},
+    {s:'Foam in the spa', c:['Soap, lotion, deodorant, and body oils','Old water','Cheap algaecide'], f:['Rinse suits without detergent. Shower before soaking.','Use an enzyme or foam-down product for now.','If water is over 3 months old, drain, clean, refill.']},
+    {s:'Weak flow or high filter pressure', c:['Dirty filter','Full skimmer or pump basket','Closed valve'], f:['Empty baskets. Check valves.','Backwash a sand or DE filter when pressure is 8–10 psi over clean. Hose off a cartridge; soak it once a season.','If pressure is low and flow is weak, look for a suction leak or air in the pump lid.']},
+    {s:'Pump will not prime or hums', c:['Air leak on the suction side','Low water level','Clogged impeller or seized motor'], f:['Fill the pump pot with water, tighten the lid, check the O-ring.','Raise the water level to mid-skimmer.','Humming with no spin usually means a bad capacitor or stuck impeller. Turn it off to protect the motor.']},
+    {s:'Heater will not fire', c:['Low flow (pressure switch)','Dirty filter','Thermostat set below water temperature','Pilot or igniter fault'], f:['Clean the filter and baskets first. Most heater calls are flow problems.','Check the setpoint. Check the breaker and gas valve.','Error codes mean a service call.']},
+    {s:'Losing water fast', c:['Evaporation (normal: up to 1/4 inch a day in hot wind)','Leak in plumbing or shell','Backwash valve not fully closed'], f:['Bucket test: set a bucket of water on a step, mark both levels, compare after 24 hours with the pump off. A bigger drop in the pool means a leak.','Check around the equipment pad for wet spots.','Dye-test suspicious cracks and light niches. Call a leak service if unsure.']}
+  ];
+  const symSel=$('#symptom');
+  fixes.forEach((x,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=x.s; symSel.appendChild(o); });
+  function renderFix(){
+    const x=fixes[+symSel.value];
+    $('#fixOut').innerHTML='<h3>'+x.s+'</h3><p><strong>Likely causes</strong></p><ul>'+x.c.map(c=>'<li>'+c+'</li>').join('')+'</ul><p><strong>Do this, in order</strong></p><ol>'+x.f.map(f=>'<li>'+f+'</li>').join('')+'</ol>';
+  }
+  symSel.addEventListener('change',renderFix); renderFix();
+
+  // ---------- checklists ----------
+  const lists = [
+    {id:'daily', t:'Every day (2 minutes)', items:['Look at the water. Clear? Can you see the drain?','Skim leaves and bugs.','Check the water level is mid-skimmer.','Spa: test chlorine or bromine and pH.']},
+    {id:'weekly', t:'Every week (20 minutes)', items:['Test chlorine, pH, alkalinity. Log it.','Empty skimmer and pump baskets.','Brush walls, steps, and the water line.','Vacuum or run the robot.','Check filter pressure. Clean when 8–10 psi over clean.','Spa: shock after heavy use; wipe the water line.']},
+    {id:'monthly', t:'Every month', items:['Test calcium hardness and stabilizer.','Test the GFCI button on every pool circuit.','Inspect drain covers, ladders, handrails, and gate latch.','Check the pump for drips and odd noises.','Hose off the cartridge filter or backwash sand/DE.','Spa: clean the filter cartridge; check the cover for waterlogging.']},
+    {id:'open', t:'Spring opening', items:['Remove and clean the cover. Dry it before storing.','Reconnect equipment; replace drain plugs; inspect O-rings.','Fill to mid-skimmer. Prime and start the pump.','Test everything. Balance alkalinity, then pH, then chlorine.','Shock and run the pump 24 hours.','Check all safety gear: fence, gate, alarms, rescue hook, life ring.']},
+    {id:'close', t:'Fall closing (cold climates)', items:['Balance water first; it sits all winter.','Clean the pool and filter thoroughly.','Lower water below the skimmer as your manual says.','Blow out lines and plug returns; add antifreeze where lines cannot drain.','Remove, drain, and store the pump, heater drain plugs, and chlorinator.','Add winter algaecide; install a tight, safe cover.']},
+    {id:'spa', t:'Spa quarterly', items:['Drain and refill (see the planner below).','Flush the plumbing with a line cleaner before draining.','Wipe the shell; condition the cover.','Replace the filter cartridge once a year.']}
+  ];
+  const checks = store.get('pc_checks',{});
+  function renderLists(){
+    $('#listsWrap').innerHTML = lists.map(L=>'<details'+(L.id==='daily'?' open':'')+'><summary>'+L.t+'</summary><div class="body">'+
+      L.items.map((it,i)=>{ const k=L.id+'_'+i; return '<label class="check"><input type="checkbox" data-k="'+k+'" '+(checks[k]?'checked':'')+'><span>'+it+'</span></label>'; }).join('')+
+      '</div></details>').join('');
+    $$('#listsWrap input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{ checks[cb.dataset.k]=cb.checked; store.set('pc_checks',checks); }));
+  }
+  renderLists();
+  $('#resetLists').addEventListener('click',()=>{ Object.keys(checks).forEach(k=>delete checks[k]); store.set('pc_checks',checks); renderLists(); toast('Checklists reset'); });
+  $('#calcDrain').addEventListener('click',()=>{
+    const g=+$('#spaGal').value, u=+$('#spaUsers').value, out=$('#drainOut'); out.hidden=false;
+    if(!g||!u){ out.innerHTML='<strong>Enter gallons and people per day.</strong>'; return; }
+    const d=Math.round(g/(3*u));
+    out.innerHTML='<div class="big">Every '+d+' days</div><div>About every '+(d/7).toFixed(1).replace(/\.0$/,'')+' weeks. Most families land between 8 and 16 weeks. Drain sooner if the water foams, smells, or will not clear.</div>';
+  });
+
+  // ---------- lessons ----------
+  const lessons = [
+    {t:'1. What chlorine really does', b:'<p>Chlorine kills germs on contact. When it kills something, it gets used up and turns into <em>combined chlorine</em>, which smells and stings. <strong>Free chlorine</strong> is the part still working. You want free chlorine in range and combined chlorine near zero.</p><p>Sun eats chlorine. A pool with no stabilizer can lose most of its chlorine by afternoon. Hot spa water burns through it even faster. That is why you test often.</p>'},
+    {t:'2. pH: the comfort number', b:'<p>pH tells you if water is acid or base. 7 is neutral. Your eyes are about 7.4, so water near 7.4 feels best.</p><p>Chlorine works much better at 7.4 than at 8.0. High pH also leaves scale. Low pH eats metal and plaster. Keep it 7.4–7.6 and most problems never start.</p>'},
+    {t:'3. Alkalinity: the shock absorber', b:'<p>Total alkalinity is a buffer. It keeps pH from swinging every time it rains or someone cannonballs. Low alkalinity means pH bounces. High alkalinity means pH drifts up and is hard to move.</p><p>Rule: <strong>fix alkalinity first, then pH.</strong> Baking soda raises it. Acid lowers it.</p>'},
+    {t:'4. Stabilizer: sunscreen for chlorine', b:'<p>Cyanuric acid (CYA) shields chlorine from the sun. A little is great: 30–50 ppm. A lot is a trap. At 100 ppm your chlorine reads fine but barely kills anything, and algae moves in.</p><p>Tablets (trichlor) and dichlor add stabilizer every time you use them. If your stabilizer keeps creeping up, switch to liquid chlorine or cal-hypo for a while. The only way to lower stabilizer is to replace water.</p>'},
+    {t:'5. Your filter is a lung', b:'<p>Three kinds: sand (easy, catches bigger particles), cartridge (no backwashing, hose it off), and DE (finest filtering, more work). All of them need flow. A dirty filter is the number one cause of cloudy water and heater problems.</p><p>Write your clean filter pressure on tape on the tank. When it is 8–10 psi higher, clean it.</p>'},
+    {t:'6. Turnover: move all the water', b:'<p>Turnover is how long it takes the pump to push every gallon through the filter once. Most home pools do it in 6–10 hours. Run the pump long enough for at least one turnover a day in summer; two is better when it is hot or busy.</p><p>A variable-speed pump running slow for a long time cleans better and costs less than a single-speed pump running fast for a short time.</p>'},
+    {t:'7. Spa basics', b:'<p>A spa is a small pool at 100°F with a lot of people in it. Germs and sweat pile up fast. Test before every soak, shock after busy nights, and drain on a schedule. Bromine holds up better than chlorine in heat; pick one and stay with it.</p><p>Keep the cover on when not in use. It saves heat, water, and chemicals.</p>'}
+  ];
+  $('#lessonsWrap').innerHTML = lessons.map((l,i)=>'<details'+(i===0?' open':'')+'><summary>'+l.t+'</summary><div class="body">'+l.b+'</div></details>').join('');
+
+  // ---------- log ----------
+  let log = store.get('pc_log',[]);
+  try{ $('#lDate').valueAsDate = new Date(); }catch(e){}
+  function renderLog(){
+    const tb=$('#logTable tbody'); tb.innerHTML='';
+    $('#logEmpty').style.display = log.length? 'none':'';
+    log.slice().reverse().forEach((e,idx)=>{
+      const i=log.length-1-idx;
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+e.d+'</td><td>'+(e.fc??'')+'</td><td>'+(e.ph??'')+'</td><td>'+(e.ta??'')+'</td><td>'+(e.n||'').replace(/</g,'&lt;')+'</td><td><button class="btn quiet" style="padding:6px 10px;margin:0" data-i="'+i+'">✕</button></td>';
+      tb.appendChild(tr);
+    });
+    $$('#logTable button').forEach(b=>b.addEventListener('click',()=>{ log.splice(+b.dataset.i,1); store.set('pc_log',log); renderLog(); }));
+  }
+  renderLog();
+  $('#addLog').addEventListener('click',()=>{
+    const d=$('#lDate').value; if(!d){ toast('Pick a date'); return; }
+    const v=x=>{ const n=$(x).value; return n===''? null : +n; };
+    log.push({d, fc:v('#lFc'), ph:v('#lPh'), ta:v('#lTa'), n:$('#lNote').value.trim()});
+    store.set('pc_log',log); renderLog();
+    ['#lFc','#lPh','#lTa','#lNote'].forEach(x=>$(x).value='');
+    toast('Saved');
+  });
+  $('#copyLog').addEventListener('click',()=>{
+    const txt=['Date\tFC\tpH\tTA\tNotes'].concat(log.map(e=>[e.d,e.fc??'',e.ph??'',e.ta??'',e.n||''].join('\t'))).join('\n');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>fallbackCopy(txt));
+    } else fallbackCopy(txt);
+  });
+  function fallbackCopy(txt){
+    const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('Copied'); }catch(e){ toast('Select the table and copy'); }
+    document.body.removeChild(ta);
+  }
+  $('#clearLog').addEventListener('click',()=>{ log=[]; store.set('pc_log',log); renderLog(); toast('Log cleared'); });
+})();
+</script>
+</body>
+</html>
